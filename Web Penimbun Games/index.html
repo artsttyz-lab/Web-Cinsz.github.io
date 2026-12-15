@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TL CINSZ GAMES | Discover Games</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<dialog class="announcement-dialog" id="announcementDialog" aria-label="Pengumuman">
+    <img src="WhatsApp%20Image%202026-12-14%20at%2022.52.08.jpeg" alt="Pengumuman">
+    <button class="announcement-close" id="announcementClose" type="button" aria-label="Tutup">×</button>
+</dialog>
+<script>
+const announcementDialog = document.getElementById("announcementDialog");
+announcementDialog.addEventListener("cancel", event => event.preventDefault());
+announcementDialog.addEventListener("close", () => {
+    document.documentElement.classList.remove("modal-open");
+    document.body.classList.remove("modal-open");
+});
+
+if (sessionStorage.getItem("whatsapp-popup-dismissed") !== "true") {
+    announcementDialog.showModal();
+    document.documentElement.classList.add("modal-open");
+    document.body.classList.add("modal-open");
+}
+
+document.getElementById("announcementClose").addEventListener("click", () => {
+    announcementDialog.close();
+    sessionStorage.setItem("whatsapp-popup-dismissed", "true");
+});
+</script>
+
+<header class="navbar">
+    <a href="index.html" class="logo">
+        Penimbun<span>GAMES</span>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#catalog">Games</a>
+        <a href="#genres">Genres</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">YOUR GAMING DESTINATION</span>
+        <h1>DISCOVER YOUR<br><span>NEXT GAME.</span></h1>
+        <p>
+            Temukan berbagai game menarik untuk PC dan Android.
+            Jelajahi dunia gaming bersama TL CINSZ GAMES.
+        </p>
+
+        <a href="#catalog" class="btn-primary">
+            Explore Games →
+        </a>
+    </div>
+</section>
+
+<section class="container" id="genres">
+    <div class="section-title">
+        <div>
+            <span class="eyebrow">EXPLORE BY CATEGORY</span>
+            <h2>Game Genres</h2>
+        </div>
+    </div>
+
+    <div class="genre-list">
+        <button class="genre-btn active" data-genre="All">All Games</button>
+        <button class="genre-btn" data-genre="Sandbox">Sandbox</button>
+        <button class="genre-btn" data-genre="Adventure">Adventure</button>
+        <button class="genre-btn" data-genre="Simulation">Simulation</button>
+        <button class="genre-btn" data-genre="Action">Action</button>
+        <button class="genre-btn" data-genre="RPG">RPG</button>
+        <button class="genre-btn" data-genre="NSFW 18+">NSFW 18+</button>
+        <button class="genre-btn" data-genre="Touch">Touch</button>
+        <button class="genre-btn" data-genre="Point & Click">Point &amp; Click</button>
+        <button class="genre-btn" data-genre="SLG">SLG</button>
+        <button class="genre-btn" data-genre="Timing">Timing</button>
+    </div>
+</section>
+
+<section class="container" id="catalog">
+    <div class="section-title">
+        <div>
+            <span class="eyebrow">OUR COLLECTION</span>
+            <h2>Popular Games</h2>
+        </div>
+        <span id="gameCount" class="muted"></span>
+    </div>
+
+    <input
+        type="search"
+        id="search"
+        class="search-box"
+        placeholder="Search your favorite game..."
+    >
+
+    <details class="engine-filter" id="engineFilter">
+        <summary>
+            <span id="engineFilterLabel">Semua Mesin Game</span>
+            <span class="engine-arrow" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="engine-menu" role="menu">
+            <button type="button" class="engine-option active" data-engine="All" role="menuitem">
+                Semua Mesin Game
+            </button>
+            <button type="button" class="engine-option" data-engine="Godot" role="menuitem">
+                Godot
+            </button>
+            <button type="button" class="engine-option" data-engine="Ren'Py" role="menuitem">
+                Ren'Py
+            </button>
+            <button type="button" class="engine-option" data-engine="JoiPlay" role="menuitem">
+                JoiPlay
+            </button>
+            <button type="button" class="engine-option" data-engine="RPGM" role="menuitem">
+                RPGM
+            </button>
+            <button type="button" class="engine-option" data-engine="RPGMZ" role="menuitem">
+                RPGMZ
+            </button>
+            <button type="button" class="engine-option" data-engine="Unity" role="menuitem">
+                Unity
+            </button>
+        </div>
+    </details>
+
+    <div class="game-grid" id="gameGrid"></div>
+</section>
+
+<footer>
+    <h2> Penimbun<span>GAMES</span></h2>
+    <p>Discover. Explore. Play.</p>
+    <p>© 2026 Penimbun GAMES. All Rights Reserved.</p>
+</footer>
+
+<script src="games.js?v=20261215-specs"></script>
+
+<script>
+const grid = document.getElementById("gameGrid");
+const search = document.getElementById("search");
+const count = document.getElementById("gameCount");
+const engineFilter = document.getElementById("engineFilter");
+const engineFilterLabel = document.getElementById("engineFilterLabel");
+
+let selectedGenre = "All";
+let selectedEngine = "All";
+
+function showGames() {
+    const keyword = search.value.toLowerCase();
+
+    const filtered = games.filter(game => {
+        const matchName = game.name.toLowerCase().includes(keyword);
+        const matchEngine =
+            selectedEngine === "All" ||
+            (game.engine || "").toLowerCase() === selectedEngine.toLowerCase();
+        const matchGenre =
+            selectedGenre === "All" ||
+            game.genres.includes(selectedGenre);
+
+        return matchName && matchGenre && matchEngine;
+    });
+
+    count.textContent = filtered.length + " Games";
+
+    grid.innerHTML = filtered.map(game => `
+        <a href="game.html?id=${game.id}" class="game-card">
+            <div class="game-cover">
+                <img src="${game.image}" alt="${game.name}">
+                ${game.coverLabel || game.language ? `
+                    <span class="language-tag">
+                        ${game.coverLabel || `${game.language}${game.translationStatus ? ` - ${game.translationStatus}` : ""}`}
+                    </span>
+                ` : ""}
+                <span class="platform-tag">${game.platform}</span>
+            </div>
+            <div class="game-info">
+                <h3>${game.name}</h3>
+                ${game.engine ? `<span class="engine-tag">${game.engine}</span>` : ""}
+                <div class="game-genres">
+                    ${game.genres.slice(0,3).map(g =>
+                        `<span>${g}</span>`
+                    ).join("")}
+                </div>
+                <p>${game.cardDescription || game.description}</p>
+                <div class="view-details">
+                    View Details <span>→</span>
+                </div>
+            </div>
+        </a>
+    `).join("");
+
+    if(filtered.length === 0) {
+        grid.innerHTML = "<p>Game tidak ditemukan.</p>";
+    }
+}
+
+search.addEventListener("input", showGames);
+
+document.querySelectorAll(".genre-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".genre-btn")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+        selectedGenre = button.dataset.genre;
+        showGames();
+    });
+});
+
+document.querySelectorAll(".engine-option").forEach(option => {
+    option.addEventListener("click", () => {
+        document.querySelectorAll(".engine-option")
+            .forEach(item => item.classList.remove("active"));
+
+        option.classList.add("active");
+        selectedEngine = option.dataset.engine;
+        engineFilterLabel.textContent =
+            selectedEngine === "All" ? "Semua Mesin Game" : selectedEngine;
+        engineFilter.removeAttribute("open");
+        showGames();
+    });
+});
+
+document.addEventListener("click", event => {
+    if (!engineFilter.contains(event.target)) {
+        engineFilter.removeAttribute("open");
+    }
+});
+
+showGames();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Game - TL CINSZ GAMES</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <h2>Penimbun<span>GAMES</span></h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#catalog">Katalog Game</a>
+    </nav>
+</header>
+
+<main class="detail-container" id="detailGame">
+    <p>Memuat detail game...</p>
+</main>
+
+<footer>
+    <p>© 2026 TL CINSZ GAMES. All Rights Reserved.</p>
+</footer>
+
+<script src="games.js?v=20261215-specs"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const gameId = params.get("id");
+const game = games.find(item => item.id === gameId);
+const detail = document.getElementById("detailGame");
+
+if (game) {
+    document.title = game.name + " - TL CINSZ GAMES";
+
+    detail.innerHTML = `
+        <a href="index.html" class="back">← Kembali ke Katalog</a>
+
+        <div class="detail-cover">
+            <img class="detail-banner" src="${game.image}" alt="${game.name}">
+            ${game.coverLabel || game.language ? `
+                <span class="language-tag detail-language-tag">
+                    ${game.coverLabel || `${game.language}${game.translationStatus ? ` - ${game.translationStatus}` : ""}`}
+                </span>
+            ` : ""}
+        </div>
+
+        <h1>${game.name}</h1>
+        <div class="genre-tags">
+            ${game.genres.map(genre => `<span>${genre}</span>`).join("")}
+        </div>
+
+        <section class="detail-box">
+            <h2>Tentang Game</h2>
+            <div id="gameDescription" class="game-description collapsed">
+                ${game.description.split("\n\n").map(paragraph => `<p>${paragraph}</p>`).join("")}
+            </div>
+            <button id="descriptionToggle" class="description-toggle" type="button">
+                Perlihatkan semua
+            </button>
+        </section>
+
+        <section class="detail-box">
+            <h2>Informasi Game</h2>
+            <p><b>Developer:</b> ${game.developer}</p>
+            <p><b>Platform:</b> ${game.platform}</p>
+            <p><b>Genre:</b> ${game.genres.join(", ")}</p>
+        </section>
+
+        <section class="detail-box">
+            <h2>Persyaratan Sistem</h2>
+            ${game.requirements.map(requirement => `<p>${requirement}</p>`).join("")}
+        </section>
+
+        <section class="detail-box">
+            <h2>Screenshot Game</h2>
+            <div class="screenshots">
+                ${game.screenshots.map(image =>
+                    `<img src="${image}" alt="Screenshot ${game.name}">`
+                ).join("")}
+            </div>
+        </section>
+
+        <section class="detail-box comment-section">
+            <div class="comment-heading">
+                <h2>Blog Komentar</h2>
+                <span id="commentCount" class="comment-count">0 komentar</span>
+            </div>
+
+            <form id="commentForm" class="comment-form">
+                <div id="replyingTo" class="replying-to" hidden>
+                    <span id="replyingToText"></span>
+                    <button id="cancelReply" type="button" aria-label="Batalkan balasan">×</button>
+                </div>
+                <label for="commentName">Nama</label>
+                <input id="commentName" type="text" maxlength="40" placeholder="Nama Anda" required>
+
+                <label for="commentText">Komentar</label>
+                <textarea id="commentText" maxlength="500" rows="4" placeholder="Tulis komentar..." required></textarea>
+
+                <button type="submit" class="btn comment-submit">Kirim Komentar</button>
+            </form>
+
+            <div class="comment-filters" role="group" aria-label="Filter komentar">
+                <button class="comment-filter active" type="button" data-filter="all">
+                    Semua <span id="allCommentCount">0</span>
+                </button>
+                <button class="comment-filter" type="button" data-filter="positive">
+                    Positif <span id="positiveCommentCount">0</span>
+                </button>
+                <button class="comment-filter" type="button" data-filter="negative">
+                    Negatif <span id="negativeCommentCount">0</span>
+                </button>
+            </div>
+
+            <div id="commentList" class="comment-list"></div>
+        </section>
+
+        ${game.downloadAndroid || game.downloadPC ? `
+            <div class="download-options">
+                ${game.downloadAndroid ? `
+                    <a class="btn download" href="${game.downloadAndroid}"
+                       target="_blank" rel="noopener noreferrer">
+                       Download Android
+                    </a>
+                ` : ""}
+                ${game.downloadPC ? `
+                    <a class="btn download" href="${game.downloadPC}"
+                       target="_blank" rel="noopener noreferrer">
+                       Download PC
+                    </a>
+                ` : `
+                    <div class="download-option">
+                        <button class="btn download download-unavailable" type="button" disabled>
+                            Download PC
+                        </button>
+                        <p class="download-note">Link download PC belum tersedia.</p>
+                    </div>
+                `}
+            </div>
+        ` : game.download ? `
+            <a class="btn download" href="${game.download}"
+               target="_blank" rel="noopener noreferrer">
+               Kunjungi Situs Resmi Game
+            </a>
+        ` : ""}
+    `;
+} else {
+    detail.innerHTML = "<h1>Game tidak ditemukan!</h1><a href='index.html'>Kembali</a>";
+}
+
+if (game) {
+    const description = document.getElementById("gameDescription");
+    const descriptionToggle = document.getElementById("descriptionToggle");
+
+    descriptionToggle.addEventListener("click", () => {
+        const isCollapsed = description.classList.toggle("collapsed");
+        descriptionToggle.textContent =
+            isCollapsed ? "Perlihatkan semua" : "Sembunyikan";
+        descriptionToggle.setAttribute(
+            "aria-expanded",
+            isCollapsed ? "false" : "true"
+        );
+    });
+
+    descriptionToggle.setAttribute("aria-controls", "gameDescription");
+    descriptionToggle.setAttribute("aria-expanded", "false");
+}
+
+if (game) {
+    const commentForm = document.getElementById("commentForm");
+    const commentName = document.getElementById("commentName");
+    const commentText = document.getElementById("commentText");
+    const commentList = document.getElementById("commentList");
+    const commentCount = document.getElementById("commentCount");
+    const allCommentCount = document.getElementById("allCommentCount");
+    const positiveCommentCount = document.getElementById("positiveCommentCount");
+    const negativeCommentCount = document.getElementById("negativeCommentCount");
+    const storageKey = `dzakki-comments-${gameId}`;
+    const supabaseUrl = "https://qzhccxbrlakgbhslzefs.supabase.co";
+    const supabaseKey = "sb_publishable_hxdx2yPHPukPZ8LUz2SLlg_lsoEOl3-";
+    const supabaseHeaders = {
+        "apikey": supabaseKey,
+        "Authorization": `Bearer ${supabaseKey}`,
+        "Content-Type": "application/json"
+    };
+    let activeFilter = "all";
+    let replyingToId = null;
+    let replyingToName = "";
+
+    const positiveWords = [
+        "bagus", "keren", "mantap", "suka", "menarik", "seru", "hebat",
+        "rekomendasi", "recommended", "enjoy", "good", "great", "best",
+        "lucu", "puas", "favorit", "awesome", "amazing", "baik", "senang"
+    ];
+
+    const negativeWords = [
+        "buruk", "jelek", "bosen", "bosan", "kecewa", "mengecewakan",
+        "bad", "worst", "hate", "bug", "lag", "lambat", "rusak",
+        "gagal", "parah", "tidak suka", "nggak bagus", "lelet"
+    ];
+
+    function escapeHtml(value) {
+        const element = document.createElement("div");
+        element.textContent = value;
+        return element.innerHTML;
+    }
+
+    function getComments() {
+        try {
+            return JSON.parse(localStorage.getItem(storageKey)) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    function saveComments(comments) {
+        localStorage.setItem(storageKey, JSON.stringify(comments));
+    }
+
+    async function getSharedComments() {
+        const response = await fetch(
+            `${supabaseUrl}/rest/v1/game_comments?game_id=eq.${encodeURIComponent(gameId)}&select=id,name,text,date,sentiment,parent_id&order=created_at.desc`,
+            { headers: supabaseHeaders }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Supabase tidak dapat membaca komentar (${response.status})`);
+        }
+
+        return response.json();
+    }
+
+    async function saveSharedComment(comment) {
+        const response = await fetch(
+            `${supabaseUrl}/rest/v1/game_comments`,
+            {
+                method: "POST",
+                headers: {
+                    ...supabaseHeaders,
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({
+                    game_id: gameId,
+                    name: comment.name,
+                    text: comment.text,
+                    date: comment.date,
+                    sentiment: comment.sentiment,
+                    parent_id: comment.parentId
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Supabase tidak dapat menyimpan komentar (${response.status})`);
+        }
+    }
+
+    async function deleteSharedComment(commentId) {
+        const response = await fetch(
+            `${supabaseUrl}/rest/v1/game_comments?id=eq.${encodeURIComponent(commentId)}`,
+            {
+                method: "DELETE",
+                headers: {
+                    ...supabaseHeaders,
+                    "Prefer": "return=minimal"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            const detail = await response.text();
+            throw new Error(
+                `Supabase tidak dapat menghapus komentar (${response.status})${detail ? `: ${detail}` : ""}`
+            );
+        }
+    }
+
+    function classifyComment(text) {
+        const normalized = text.toLowerCase();
+        let positiveScore = 0;
+        let negativeScore = 0;
+
+        positiveWords.forEach(word => {
+            if (normalized.includes(word)) positiveScore++;
+        });
+
+        negativeWords.forEach(word => {
+            if (normalized.includes(word)) negativeScore++;
+        });
+
+        if (positiveScore === negativeScore) return "neutral";
+        return positiveScore > negativeScore ? "positive" : "negative";
+    }
+
+    async function renderComments() {
+        let comments;
+
+        try {
+            comments = await getSharedComments();
+            saveComments(comments);
+        } catch {
+            comments = getComments();
+        }
+
+        const positiveComments = comments.filter(comment =>
+            classifyComment(comment.text) === "positive");
+        const negativeComments = comments.filter(comment =>
+            classifyComment(comment.text) === "negative");
+
+        commentCount.textContent =
+            `${comments.length} komentar${comments.length === 1 ? "" : ""}`;
+        allCommentCount.textContent = comments.length;
+        positiveCommentCount.textContent = positiveComments.length;
+        negativeCommentCount.textContent = negativeComments.length;
+
+        let visibleComments = comments;
+        if (activeFilter === "positive") visibleComments = positiveComments;
+        if (activeFilter === "negative") visibleComments = negativeComments;
+
+        if (visibleComments.length === 0) {
+            commentList.innerHTML =
+                activeFilter === "all"
+                    ? '<p class="no-comments">Belum ada komentar. Jadilah yang pertama!</p>'
+                    : '<p class="no-comments">Belum ada komentar pada kategori ini.</p>';
+            return;
+        }
+
+        function renderComment(comment) {
+            const safeName = escapeHtml(comment.name);
+            const safeText = escapeHtml(comment.text);
+            const safeId = escapeHtml(String(comment.id));
+            const initial = safeName.charAt(0).toUpperCase();
+            const sentiment = classifyComment(comment.text);
+            const sentimentLabel =
+                sentiment === "positive"
+                    ? "Positif"
+                    : sentiment === "negative"
+                        ? "Negatif"
+                        : "Netral";
+            const sentimentClass = `comment-sentiment ${sentiment}`;
+            const replies = visibleComments.filter(reply =>
+                String(reply.parent_id || reply.parentId) === String(comment.id));
+
+            return `
+                <article class="comment-item" data-comment-id="${safeId}">
+                    <div class="comment-avatar">${escapeHtml(initial)}</div>
+                    <div class="comment-body">
+                        <div class="comment-meta">
+                            <strong>${safeName}</strong>
+                            <span class="${sentimentClass}">${sentimentLabel}</span>
+                            <time>${escapeHtml(comment.date)}</time>
+                        </div>
+                        <p>${safeText}</p>
+                        <div class="comment-actions">
+                            <button type="button" class="comment-action reply-comment" data-id="${safeId}" data-name="${safeName}">
+                                Balas
+                            </button>
+                            <button type="button" class="comment-action delete-comment" data-id="${safeId}">
+                                Hapus
+                            </button>
+                        </div>
+                        ${replies.length ? `
+                            <div class="comment-replies">
+                                ${replies.map(reply => renderComment(reply)).join("")}
+                            </div>
+                        ` : ""}
+                    </div>
+                </article>
+            `;
+        }
+
+        const topLevelComments = visibleComments.filter(comment =>
+            !(comment.parent_id || comment.parentId));
+        commentList.innerHTML = topLevelComments.map(renderComment).join("");
+
+        document.querySelectorAll(".reply-comment").forEach(button => {
+            button.addEventListener("click", () => {
+                replyingToId = button.dataset.id;
+                replyingToName = button.dataset.name;
+                const replyingTo = document.getElementById("replyingTo");
+                document.getElementById("replyingToText").textContent =
+                    `Membalas ${replyingToName}`;
+                replyingTo.hidden = false;
+                commentText.placeholder = `Tulis balasan untuk ${replyingToName}...`;
+                commentText.focus();
+            });
+        });
+
+        document.querySelectorAll(".delete-comment").forEach(button => {
+            button.addEventListener("click", async () => {
+                if (!window.confirm("Hapus komentar ini beserta balasannya?")) return;
+
+                const commentId = button.dataset.id;
+                const commentsToDelete = comments.filter(comment =>
+                    String(comment.id) === commentId ||
+                    String(comment.parent_id || comment.parentId) === commentId
+                );
+
+                try {
+                    for (const comment of commentsToDelete) {
+                        await deleteSharedComment(comment.id);
+                    }
+                    saveComments(getComments().filter(comment =>
+                        !commentsToDelete.some(deleted =>
+                            String(deleted.id) === String(comment.id))));
+                    await renderComments();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+        });
+    }
+
+    document.getElementById("cancelReply").addEventListener("click", () => {
+        replyingToId = null;
+        replyingToName = "";
+        document.getElementById("replyingTo").hidden = true;
+        commentText.placeholder = "Tulis komentar...";
+    });
+
+    commentForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const name = commentName.value.trim();
+        const text = commentText.value.trim();
+
+        if (!name || !text) return;
+
+        const comment = {
+            name,
+            text,
+            parentId: replyingToId,
+            sentiment: classifyComment(text),
+            date: new Intl.DateTimeFormat("id-ID", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            }).format(new Date())
+        };
+
+        try {
+            await saveSharedComment(comment);
+            commentForm.reset();
+            replyingToId = null;
+            replyingToName = "";
+            document.getElementById("replyingTo").hidden = true;
+            commentText.placeholder = "Tulis komentar...";
+            await renderComments();
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+    document.querySelectorAll(".comment-filter").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll(".comment-filter")
+                .forEach(filterButton => filterButton.classList.remove("active"));
+            button.classList.add("active");
+            activeFilter = button.dataset.filter;
+            renderComments();
+        });
+    });
+
+    window.addEventListener("storage", event => {
+        if (event.key === storageKey) renderComments();
+    });
+
+    window.setInterval(renderComments, 10000);
+    renderComments();
+}
+</script>
+
+</body>
+</html>
